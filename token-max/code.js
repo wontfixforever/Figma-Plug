@@ -748,7 +748,14 @@ figma.ui.onmessage = async (msg) => {
       const node = await figma.getNodeByIdAsync(id);
       if (node && canExportAsSvg(node)) {
         try {
-          const baseName = node.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+          // "Icon" wrapper components hold the real icon as a swapped instance, so name the file after it
+          let rawName = node.name;
+          if ((node.type === 'COMPONENT' || node.type === 'INSTANCE') &&
+              node.name.toLowerCase().startsWith('icon') &&
+              'children' in node && node.children.length > 0) {
+            rawName = node.children[0].name;
+          }
+          const baseName = rawName.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
           // If mode selections provided, export one file per selection
           if (modeSelections.length > 0) {
@@ -1841,4 +1848,4 @@ function replaceSvgHexWithResolved(svgString, hexToResolvedMap) {
 
   return result;
 }
-// last modified by AI tools on 2026-11-02
+// last modified by AI tools on 2026-11-17
